@@ -12,6 +12,7 @@
    ui = auto
 
 [alias]
+   sw    = switch
    co    = checkout
    ci    = commit
    st    = status
@@ -33,8 +34,6 @@
       less -R; \
       }; f"
    la    = lo --all
-   lx    = log --graph --oneline
-   lxa   = lx --all
    lf    = log --pretty=fuller
    r1    = reset --hard HEAD^
    hist  = reflog show
@@ -43,7 +42,7 @@
    skip    = update-index --skip-worktree
    no-skip = update-index --no-skip-worktree
    skipped = !git ls-files -v | grep "^S "
-   purge = clean -fdx -e .codegraph
+   purge   = clean -fdx -e .codegraph
 
 [branch]
    autosetupmerge  = always
