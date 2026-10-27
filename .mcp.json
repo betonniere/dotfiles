@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gitlab": {
+      "type": "http",
+      "url": "https://gitlab.ateme.net/api/v4/mcp"
+    }
+  }
+}

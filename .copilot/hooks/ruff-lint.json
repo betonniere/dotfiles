@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "python3 /home/yannick/.copilot/hooks/scripts/ruff-lint.py",
+        "timeout": 30
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+// User settings belong in settings.json.
+// This file is managed automatically.
+{
+  "firstLaunchAt": "2026-04-14T13:24:57.919Z",
+  "appTipShown": true,
+  "trustedFolders": [
+    "/home/yannick/Work/TitanProcessing",
+    "/home/yannick/Work/checkouts/librist/vendor",
+    "/home/yannick/Work/checkouts/TPStudio",
+    "/home/yannick/Perso/Gtk/5.0",
+    "/home/yannick/Perso/dartboard",
+    "/home/yannick/Perso/bellepoule-modern",
+    "/home/yannick/Perso/blink",
+    "/home/yannick/Work/checkouts/titanlivems-test-framework/tests/stream-connect/redundancy",
+    "/home/yannick/Work/checkouts/AtemeSataCamSdk",
+    "/home/yannick/Work/checkouts/Biss/build/biss-linux",
+    "/home/yannick/Work/checkouts/Biss",
+    "/home/yannick/Work/checkouts/UdpReceive",
+    "/home/yannick/Perso/blink_spotter",
+    "/home/yannick/Perso/kikela",
+    "/home/yannick",
+    "/tmp/tpstudio-pytest-TitanTsEncrypter-ui_dpsdp",
+    "/tmp/tpstudio-pytest-TitanTsEncrypter-5thgnp53",
+    "/tmp/tpstudio-pytest-TitanTsOverIpInput-zntoeuiv",
+    "/tmp/tpstudio-pytest-TitanMp4FileInput-9bco7k3l",
+    "/tmp/tpstudio-pytest-TitanMp4FileInput-srq5h95s",
+    "/tmp/tpstudio-pytest-TitanMp4FileInput-b_0axfs0",
+    "/tmp/tpstudio-pytest-TitanMp4FileInput-2jxsghui"
+  ],
+  "lastLoggedInUser": {
+    "host": "https://github.com",
+    "login": "y-leroux_ateme"
+  },
+  "loggedInUsers": [
+    {
+      "host": "https://github.com",
+      "login": "y-leroux_ateme"
+    }
+  ],
+  "reasoningSummariesCleanupDone": true,
+  "appInstallNudgeResponded": true,
+  "recentModelIds": [
+    "claude-opus-5"
+  ]
+}

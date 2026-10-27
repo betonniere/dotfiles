@@ -1,0 +1,841 @@
+{
+  "locations": {
+    "/home/yannick/Work/checkouts/librist/vendor": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Work/TitanProcessing": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "./build.sh"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xargs"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "nm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "awk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sed"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pip install"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "cmake"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "bash"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "g++"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "gcc"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "test"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "docker"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git checkout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pdftotext"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "dpkg"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "tsanalyze"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "tsp"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ffmpeg"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "timeout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "apt"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "cppcheck"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "dockertp"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "clang-18"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "cp",
+            "md5sum"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ruff"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "journalctl"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git stash"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mv"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ssh"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xmllint"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mkdir"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            ".venv/bin/python"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "list_units"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "validate_pipeline"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "find_examples"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "describe_unit"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ip"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "explain_alarm"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "kill"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_selection"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "copilot"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_last_test_run"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "script"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_alarms"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_statistics"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "jq"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pytestdockertp"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "env"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/dartboard": {
+      "tool_approvals": [
+        {
+          "kind": "write"
+        }
+      ]
+    },
+    "/home/yannick/Perso/bellepoule-modern": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git clone",
+            "git sparse-checkout"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Work/checkouts/TPStudio": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sed"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mkdir",
+            "chmod"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "source"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "dpkg"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pip index"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "timeout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sudo"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "kill"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xargs"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pip download"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "tar"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "cp"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "apt"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "find",
+            "pip3"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "/home/yannick/.local/pipx/venvs/tpstudio/bin/python3",
+            "/home/yannick/.local/pipx/venvs/tpstudio/bin/pip"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "printf",
+            "dot"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ruff"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "awk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git checkout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git stash"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/kikela": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xargs"
+          ]
+        },
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "systemctl",
+            "sudo"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "timeout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sleep"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "command"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "/usr/bin/curl"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "curl"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ss"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "/tmp/venv/bin/pip"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "/tmp/venv/bin/python"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sed"
+          ]
+        }
+      ]
+    },
+    "/home/yannick": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "validate_pipeline"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "list_running_pipelines"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_alarms"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_statistics"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "find_examples"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "list_units"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "describe_unit"
+        },
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_selection"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "timeout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mkdir"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xargs"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Work/checkouts/TitanLiveSdiInput": {
+      "tool_approvals": [
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "bash"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mkdir",
+            "ln",
+            "/usr/bin/clang++-18"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "run-clang-tidy"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xargs"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "glab auth"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "glab api"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "glab mr"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sed"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Présentation": {
+      "tool_approvals": [
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "find_examples"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "list_units"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "describe_unit"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "validate_pipeline"
+        },
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sed",
+            "rm"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_alarms"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "get_statistics"
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "explain_alarm"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "list_running_pipelines"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git shortlog"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "timeout"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/pytest-output/TitanTsEncrypter": {
+      "tool_approvals": [
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "validate_pipeline"
+        }
+      ]
+    }
+  }
+}

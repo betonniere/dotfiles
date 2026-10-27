@@ -1,0 +1,22 @@
+{
+  "allowedUrls": [
+    "https://gitlab.com",
+    "https://gitlab.ateme.net",
+    "https://gitlab.ateme.net$path",
+    "http://127.0.0.1:8123",
+    "https://www.etsi.org",
+    "https://www.google.com",
+    "https://consent.google.com",
+    "https://duckduckgo.com",
+    "https://html.duckduckgo.com",
+    "https://gitlab.gnome.org",
+    "https://pypi.org",
+    "https://raw.githubusercontent.com",
+    "https://www.itu.int",
+    "https://membrane.stream",
+    "https://docs.github.com",
+    "https://docs.gitlab.com",
+    "https://docs.getxray.app"
+  ],
+  "editorMode": "vim"
+}

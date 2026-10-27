@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "python3 /home/yannick/.copilot/hooks/scripts/robocop-lint.py",
+        "timeout": 30
+      }
+    ]
+  }
+}
