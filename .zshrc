@@ -100,6 +100,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 export HOSTALIASES=$HOME/.ssh/hosts
 export PICO_SDK_PATH=$HOME/Perso/pico-sdk
 
+typeset -U path PATH
 path[1,0]=($HOME/.local/bin $ANDROID_HOME/platform-tools)
 
 git() {
