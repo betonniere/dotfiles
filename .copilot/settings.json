@@ -16,7 +16,9 @@
     "https://membrane.stream",
     "https://docs.github.com",
     "https://docs.gitlab.com",
-    "https://docs.getxray.app"
+    "https://docs.getxray.app",
+    "https://cdn.jsdelivr.net"
   ],
-  "editorMode": "vim"
+  "editorMode": "vim",
+  "includeCoAuthoredBy": false
 }

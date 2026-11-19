@@ -324,6 +324,29 @@
           "commandIdentifiers": [
             "env"
           ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "tpstudio",
+          "toolName": "list_running_pipelines"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "curl"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git reset"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pgrep"
+          ]
         }
       ]
     },
@@ -502,6 +525,24 @@
           "kind": "commands",
           "commandIdentifiers": [
             "git stash"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xvfb-run"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git reset"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ss"
           ]
         }
       ]
@@ -747,93 +788,6 @@
           "commandIdentifiers": [
             "sed"
           ]
-        }
-      ]
-    },
-    "/home/yannick/Présentation": {
-      "tool_approvals": [
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "find_examples"
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "list_units"
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "describe_unit"
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "validate_pipeline"
-        },
-        {
-          "kind": "write"
-        },
-        {
-          "kind": "commands",
-          "commandIdentifiers": [
-            "sed",
-            "rm"
-          ]
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "get_alarms"
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "get_statistics"
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "explain_alarm"
-        },
-        {
-          "kind": "commands",
-          "commandIdentifiers": [
-            "rtk"
-          ]
-        },
-        {
-          "kind": "commands",
-          "commandIdentifiers": [
-            "python3"
-          ]
-        },
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "list_running_pipelines"
-        },
-        {
-          "kind": "commands",
-          "commandIdentifiers": [
-            "git shortlog"
-          ]
-        },
-        {
-          "kind": "commands",
-          "commandIdentifiers": [
-            "timeout"
-          ]
-        }
-      ]
-    },
-    "/home/yannick/pytest-output/TitanTsEncrypter": {
-      "tool_approvals": [
-        {
-          "kind": "mcp",
-          "serverName": "tpstudio",
-          "toolName": "validate_pipeline"
         }
       ]
     }

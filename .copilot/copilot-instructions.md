@@ -36,3 +36,7 @@ This project has a CodeGraph MCP server configured. You must use `codegraph_*` t
 - Use `codegraph_search` instead of grep when looking up a symbol by name
 - Use `codegraph_explore` instead of looping `codegraph_node` over many symbols
 - If `.codegraph/` doesn't exist, ask the user to run `codegraph init -i`
+
+## clang-format
+
+Si un fichier `.clang-format` existe à la racine du projet, exécute `clang-format -i` sur chaque fichier C/C++ (.c, .cc, .cpp, .h, .hpp) que tu crées ou modifies, avant de terminer la tâche.
