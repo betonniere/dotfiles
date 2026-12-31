@@ -347,7 +347,126 @@
           "commandIdentifiers": [
             "pgrep"
           ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "tstabcomp",
+            "tstables"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "tspacket"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xvfb-run"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git add"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "grep"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mediainfo"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "make"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "touch"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "xxd"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ln"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "clang-format"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "atlassian",
+          "toolName": "getJiraIssue"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "ffprobe"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sleep"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pip uninstall"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git restore"
+          ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "atlassian",
+          "toolName": "getConfluencePage"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pkill"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sulky"
+          ]
         }
+      ],
+      "allowed_directories": [
+        "/ateme/input",
+        "/home/yannick/Work/checkouts/TransportStreamRemuxer",
+        "/home/yannick/Work/checkouts/HlsClient",
+        "/home/yannick/.local/bin"
       ]
     },
     "/home/yannick/Perso/dartboard": {
@@ -370,6 +489,17 @@
           "commandIdentifiers": [
             "git clone",
             "git sparse-checkout"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "mkdir",
+            "cp",
+            "printf",
+            "sed",
+            "npm init",
+            "npm i"
           ]
         }
       ]
@@ -544,6 +674,11 @@
           "commandIdentifiers": [
             "ss"
           ]
+        },
+        {
+          "kind": "mcp",
+          "serverName": "codegraph",
+          "toolName": "codegraph_explore"
         }
       ]
     },
@@ -787,6 +922,160 @@
           "kind": "commands",
           "commandIdentifiers": [
             "sed"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/Gtk/5.0": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rtk"
+          ]
+        },
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3",
+            "rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git checkout",
+            "sed"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pdftoppm",
+            "pdftotext"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git submodule"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "pkill"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "kill",
+            "sleep",
+            "ninja",
+            "ss"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sudo"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "git rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "gh repo",
+            "head",
+            "cd",
+            "git remote"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "timeout"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/penti": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3",
+            "printf",
+            "make"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "sed"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/Web": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "kill",
+            "rm",
+            "sleep",
+            "pgrep"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/Web/betton.escrime.free.fr": {
+      "tool_approvals": [
+        {
+          "kind": "write"
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "python3"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rm"
+          ]
+        },
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "cp"
+          ]
+        }
+      ]
+    },
+    "/home/yannick/Perso/statistics": {
+      "tool_approvals": [
+        {
+          "kind": "commands",
+          "commandIdentifiers": [
+            "rm"
           ]
         }
       ]
