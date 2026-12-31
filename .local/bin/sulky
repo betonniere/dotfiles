@@ -1,0 +1,664 @@
+#!/usr/bin/env python3
+"""Find the TitanProcessing modules used by the pipelines of a pytest file, class or test.
+
+Usage: utils/sulky.py <file.py>[::Class][::test]
+
+The `@pytest.mark.pipelines([...])` markers (test, class and module `pytestmark`) are resolved in the
+`pipelines` directory next to the test file (globs allowed). Among those, only the pipelines whose name
+appears as a string in the target are kept. The units created in Python are added (`add_*` helpers and
+`x['modules'][name] = {unit: ...}`), following the helpers called by the target. Units are mapped to their
+module. A summary on stderr lists the markers that are too broad and what could not be determined statically.
+"""
+
+import argparse
+import ast
+import itertools
+import json
+import re
+import sys
+import yaml
+from pathlib import Path
+from typing import Optional
+
+ROOT = None  # TitanProcessing repository root, found from the test file by find_root()
+UNIT_REGISTRY_RE = re.compile(r'\{\s*"([^"]+)"\s*,\s*"[^"]*"\s*,\s*&\w+')
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def find_root(start: Path) -> Path:
+    for directory in (start, *start.parents):
+        if (directory / 'units').is_dir() and (directory / 'pkg.xml').is_file():
+            return directory
+    raise ValueError(f'{start} is not inside a TitanProcessing repository (no directory with units/ and pkg.xml)')
+
+
+def load_unit_registry() -> dict:
+    registry = {}
+    for main_file in ROOT.glob('units/Titan*/**/*_main.cpp'):
+        module = main_file.relative_to(ROOT / 'units').parts[0]
+        for unit in UNIT_REGISTRY_RE.findall(main_file.read_text(errors='replace')):
+            registry[unit] = module
+    return registry
+
+
+def snake_to_module(unit: str) -> Optional[str]:
+    module = 'Titan' + ''.join(part[:1].upper() + part[1:] for part in unit.split('_'))
+    return module if (ROOT / 'units' / module).is_dir() else None
+
+
+def pipeline_unit_names(data) -> set:
+    names = set()
+    if isinstance(data, dict):
+        modules = data.get('modules')
+        if isinstance(modules, dict):
+            for module in modules.values():
+                if isinstance(module, dict):
+                    names |= set(module)
+        for value in data.values():
+            names |= pipeline_unit_names(value)
+    elif isinstance(data, list):
+        for value in data:
+            names |= pipeline_unit_names(value)
+    return names
+
+
+class PythonUnits:
+    """Find the units created in Python code: `add_*` helpers and `x['modules'][name] = {unit: ...}`.
+
+    The functions called by the target are followed when they live in the same file, in `tests.helper.*`
+    or next to the test file. Units that cannot be determined statically are reported in `uncertain`.
+    """
+
+    def __init__(self, test_file: Path):
+        self.test_file = test_file
+        self.units = set()
+        self.uncertain = []
+        self.files = {}
+        self.visited = set()
+
+    def load(self, path: Path) -> tuple:
+        if path not in self.files:
+            tree = ast.parse(path.read_text(), filename=str(path))
+            symbols, imports = {}, {}
+            for node in tree.body:
+                if isinstance(node, FUNCTIONS + (ast.ClassDef,)):
+                    symbols[node.name] = node
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        imports[alias.asname or alias.name.split('.')[0]] = (self.resolve_module(alias.name), None)
+                elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                    for alias in node.names:
+                        submodule = self.resolve_module(f'{node.module}.{alias.name}')
+                        imports[alias.asname or alias.name] = (submodule, None) if submodule else (self.resolve_module(node.module), alias.name)
+            self.files[path] = (symbols, imports)
+        return self.files[path]
+
+    def resolve_module(self, dotted: str) -> Optional[Path]:
+        parts = dotted.split('.')
+        bases = [self.test_file.parent.joinpath(*parts)]
+        if dotted == 'tests.helper' or dotted.startswith('tests.helper.'):
+            bases.append(ROOT.joinpath(*parts))
+        for base in bases:
+            for path in (base.with_suffix('.py'), base / '__init__.py'):
+                if path.is_file():
+                    return path.resolve()
+        return None
+
+    def scan(self, node: ast.AST, path: Path, enclosing: Optional[ast.ClassDef] = None):
+        if (path, id(node)) in self.visited:
+            return
+        self.visited.add((path, id(node)))
+        if isinstance(node, ast.ClassDef):
+            enclosing = node
+
+        for child in ast.walk(node):
+            if isinstance(child, ast.Call):
+                self.scan_call(child, path, enclosing)
+            elif isinstance(child, ast.Assign):
+                for target in child.targets:
+                    if self.is_modules_item(target):
+                        self.scan_modules_assignment(child, path)
+
+    @staticmethod
+    def is_modules_item(target: ast.AST) -> bool:
+        return isinstance(target, ast.Subscript) and isinstance(target.value, ast.Subscript) and isinstance(target.value.slice, ast.Constant) and target.value.slice.value == 'modules'
+
+    def scan_modules_assignment(self, node: ast.Assign, path: Path):
+        if not isinstance(node.value, ast.Dict):
+            self.uncertain.append((path, node.lineno, 'module value is not a dict literal'))
+            return
+        for key in node.value.keys:
+            if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                self.units.add(key.value)
+            else:
+                self.uncertain.append((path, node.lineno, 'unit name is not a string literal'))
+
+    def scan_call(self, call: ast.Call, path: Path, enclosing: Optional[ast.ClassDef]):
+        func = call.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, 'id', None)
+        if name in ADD_HELPERS:
+            self.units |= ADD_HELPERS[name]
+        elif name == 'add_pipeline_unit':
+            unit = call.args[1] if len(call.args) > 1 else next((k.value for k in call.keywords if k.arg == 'unit'), None)
+            if isinstance(unit, ast.Constant) and isinstance(unit.value, str):
+                self.units.add(unit.value)
+            else:
+                self.uncertain.append((path, call.lineno, 'add_pipeline_unit unit is not a string literal'))
+
+        symbols, imports = self.load(path)
+        if isinstance(func, ast.Name):
+            if func.id in symbols:
+                self.scan(symbols[func.id], path, enclosing)
+            elif func.id in imports and imports[func.id][0] and imports[func.id][1]:
+                self.scan_symbol(*imports[func.id])
+        elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            if func.value.id in ('self', 'cls') and enclosing:
+                for item in enclosing.body:
+                    if isinstance(item, FUNCTIONS) and item.name == func.attr:
+                        self.scan(item, path, enclosing)
+            elif func.value.id in imports and imports[func.value.id][1] is None and imports[func.value.id][0]:
+                self.scan_symbol(imports[func.value.id][0], func.attr)
+
+    def scan_symbol(self, path: Path, symbol: str):
+        symbols, _ = self.load(path)
+        if symbol in symbols:
+            self.scan(symbols[symbol], path)
+
+
+ADD_HELPERS = {
+    'add_buffer_dumper': {'buffer_dumper', 'file_output'},
+    'add_md5_checksum': {'md5_checksum'},
+}
+
+
+def is_pytestmark(node: ast.AST) -> bool:
+    return isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == 'pytestmark' for t in node.targets)
+
+
+def find_target(tree: ast.Module, selectors: list) -> tuple:
+    """Return (ancestors, target): the module/classes enclosing the target, and the selected node."""
+    ancestors = []
+    target = tree
+    for selector in selectors:
+        path = find_child(target, selector)
+        if path is None:
+            raise ValueError(f'"{selector}" not found')
+        for node in path:
+            ancestors.append(target)
+            target = node
+    return ancestors, target
+
+
+def find_child(parent: ast.AST, name: str) -> Optional[list]:
+    """Return the nodes from parent down to `name`: a direct child, or else one nested in a class (`test` without its class)."""
+    for node in parent.body:
+        if isinstance(node, FUNCTIONS + (ast.ClassDef,)) and node.name == name:
+            return [node]
+    for node in parent.body:
+        if isinstance(node, ast.ClassDef):
+            path = find_child(node, name)
+            if path:
+                return [node] + path
+    return None
+
+
+def collect_markers(ancestors: list, target: ast.AST) -> list:
+    """Return (value, line, owner, scope) for each value of each `pipelines(...)` marker that applies to the target.
+
+    `scope` is the node whose strings are searched for the pipeline names: the owner of the marker when it
+    is part of the target, the target itself when the marker comes from an enclosing class or module.
+    """
+    markers = []
+
+    def add(nodes, owner, scope):
+        for node in nodes:
+            for call in ast.walk(node):
+                if isinstance(call, ast.Call) and getattr(call.func, 'attr', None) == 'pipelines' and call.args:
+                    try:
+                        values = ast.literal_eval(call.args[0])
+                    except ValueError:
+                        raise ValueError(f'line {call.lineno}: pipelines marker is not a literal list')
+                    markers.extend((value, call.lineno, owner, scope) for value in values)
+
+    prefix = ''
+    for ancestor in ancestors:
+        if isinstance(ancestor, ast.ClassDef):
+            add(ancestor.decorator_list, prefix + ancestor.name, target)
+            prefix += ancestor.name + '.'
+        add([n for n in ancestor.body if is_pytestmark(n)], prefix + 'pytestmark', target)
+
+    def walk(node, prefix):
+        if isinstance(node, FUNCTIONS + (ast.ClassDef,)):
+            add(node.decorator_list, prefix + node.name, node)
+            prefix += node.name + '.'
+        if isinstance(node, (ast.Module, ast.ClassDef)):
+            add([n for n in node.body if is_pytestmark(n)], prefix + 'pytestmark', node)
+        for child in ast.iter_child_nodes(node):
+            walk(child, prefix)
+
+    walk(target, prefix)
+    return markers
+
+
+def qualified_name_at(path: Path, lineno: int) -> str:
+    """Return the innermost function/class (decorators included) containing the line."""
+    best = ''
+
+    def walk(node, prefix):
+        nonlocal best
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, FUNCTIONS + (ast.ClassDef,)):
+                start = min([d.lineno for d in child.decorator_list] + [child.lineno])
+                if start <= lineno <= child.end_lineno:
+                    best = prefix + child.name
+                    walk(child, best + '.')
+            else:
+                walk(child, prefix)
+
+    walk(ast.parse(path.read_text()), '')
+    return best
+
+
+def string_constants(node: ast.AST) -> set:
+    """Return the strings of node, except dict keys read from anything but `pipelines` (`statistics['md5']`)."""
+    ignored = {
+        id(n.slice)
+        for n in ast.walk(node)
+        if isinstance(n, ast.Subscript) and not (isinstance(n.value, ast.Name) and n.value.id == 'pipelines')
+    }
+    return {n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in ignored}
+
+
+def uses_pipelines_fixture(function: ast.AST) -> bool:
+    """Tell if the function takes the `pipelines` fixture and reads it (a helper that only receives it does not use it)."""
+    if 'pipelines' not in [a.arg for a in function.args.args + function.args.kwonlyargs]:
+        return False
+    return any(isinstance(n, ast.Name) and n.id == 'pipelines' and isinstance(n.ctx, ast.Load) for n in ast.walk(function))
+
+
+def parametrized_strings(function: ast.AST) -> dict:
+    """Return {argument: set of strings, 'len(argument)': set of sizes} from the `parametrize` decorators.
+
+    A value is None when one of the parametrized values is not a string literal (a list literal for the sizes).
+    """
+    values = {}
+    for decorator in getattr(function, 'decorator_list', []):
+        is_parametrize = isinstance(decorator, ast.Call) and getattr(decorator.func, 'attr', None) == 'parametrize'
+        if not (is_parametrize and len(decorator.args) >= 2):
+            continue
+        names_node, data = decorator.args[:2]
+        if not (isinstance(names_node, ast.Constant) and isinstance(names_node.value, str) and isinstance(data, (ast.List, ast.Tuple))):
+            continue
+        names = [name.strip() for name in names_node.value.split(',')]
+        for position, name in enumerate(names):
+            found, lengths = set(), set()  # lengths: sizes of the list literals, for `len(argument)`
+            for row in data.elts:
+                if isinstance(row, ast.Call) and getattr(row.func, 'attr', None) == 'param':
+                    row_values = row.args
+                elif isinstance(row, (ast.Tuple, ast.List)) and len(names) > 1:
+                    row_values = row.elts
+                else:
+                    row_values = [row]
+                item = row_values[position] if position < len(row_values) else ast.Name(id='unknown')
+                if found is not None:
+                    if isinstance(item, ast.Constant) and isinstance(item.value, str):
+                        found.add(item.value)
+                    elif not (isinstance(item, ast.Constant) and item.value is None):  # None cannot name a pipeline
+                        found = None
+                if lengths is not None:
+                    if isinstance(item, (ast.List, ast.Tuple)):
+                        lengths.add(len(item.elts))
+                    else:
+                        lengths = None
+            values[name] = found
+            values[f'len({name})'] = lengths
+    return values
+
+
+def possible_strings(node: ast.AST, parameters: dict) -> Optional[set]:
+    """Return every string `node` can evaluate to (literals, parametrized arguments, `+`, f-strings), None if unknown."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return {node.value}
+    if isinstance(node, ast.Name):
+        return parameters.get(node.id)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'len' and len(node.args) == 1 and isinstance(node.args[0], ast.Name):
+        sizes = parameters.get(f'len({node.args[0].id})')
+        return {str(size) for size in sizes} if sizes is not None else None
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = possible_strings(node.left, parameters), possible_strings(node.right, parameters)
+        return {a + b for a in left for b in right} if left is not None and right is not None else None
+    if isinstance(node, ast.JoinedStr):
+        results = {''}
+        for part in node.values:
+            options = possible_strings(part.value if isinstance(part, ast.FormattedValue) else part, parameters)
+            if options is None:
+                return None
+            results = {a + b for a in results for b in options}
+        return results
+    return None
+
+
+def function_index(tree: ast.AST) -> dict:
+    """Return {name: [function definitions]} for every function and method of the file."""
+    index = {}
+    for node in ast.walk(tree):
+        if isinstance(node, FUNCTIONS):
+            index.setdefault(node.name, []).append(node)
+    return index
+
+
+def helper_calls(function: ast.AST, index: dict, environment: Optional[dict] = None) -> tuple:
+    """Return (calls, ids of the `pipelines` nodes passed to the helpers).
+
+    calls: (helper, bindings) for each function of the file called with the fixture; bindings maps the parameters
+    of the helper to the strings of the arguments, when `environment` (the variables of `function`) resolves them.
+    """
+    calls, passed = [], set()
+    for call in ast.walk(function):
+        if not isinstance(call, ast.Call):
+            continue
+        is_method = isinstance(call.func, ast.Attribute)
+        name = call.func.id if isinstance(call.func, ast.Name) else getattr(call.func, 'attr', None)
+        if name not in index:
+            continue
+        arguments = list(call.args) + [keyword.value for keyword in call.keywords]
+        names = [a for a in arguments if isinstance(a, ast.Name) and a.id == 'pipelines']
+        if not names:
+            continue
+        passed |= {id(n) for n in names}
+        for helper in index[name]:
+            if helper is function or not uses_pipelines_fixture(helper):
+                continue
+            parameters = [a.arg for a in helper.args.posonlyargs + helper.args.args]
+            if is_method and parameters and parameters[0] in ('self', 'cls'):
+                parameters = parameters[1:]
+            bindings = {}
+            pairs = list(zip(parameters, call.args)) + [(keyword.arg, keyword.value) for keyword in call.keywords if keyword.arg]
+            for parameter, argument in pairs:
+                values = possible_strings(argument, environment or {})
+                if values is not None:
+                    bindings[parameter] = values
+            calls.append((helper, bindings))
+    return calls, passed
+
+
+def pipeline_names(function: ast.AST, index: dict) -> tuple:
+    """Return (names used by the function itself, names reached through the helpers it passes `pipelines` to)."""
+    direct, via_helpers, visited, pending = set(), set(), set(), [(function, {})]
+    while pending:
+        current, bindings = pending.pop()
+        key = (id(current), tuple(sorted((name, tuple(sorted(values))) for name, values in bindings.items())))
+        if key in visited:
+            continue
+        visited.add(key)
+        environment = local_strings(current, {**bindings, **parametrized_strings(current)})
+        calls, passed = helper_calls(current, index, environment)
+        (direct if current is function else via_helpers).update(own_pipeline_names(current, passed, bindings))
+        pending += calls
+    return direct, via_helpers
+
+
+def reaches(relative: Path, names: set) -> bool:
+    """Tell if `names` designates the pipeline file `relative` (relative to the pipelines directory).
+
+    The tuples of `names` are exact paths (`pipelines['dir']['name']` gives `('dir', 'name')`). The strings are
+    loose names, used when the code is too dynamic: all the folders and the name of the file must be among them.
+    """
+    key = (*relative.parent.parts, relative.stem)
+    return key in names or set(key) <= {n for n in names if isinstance(n, str)}
+
+
+def local_strings(function: ast.AST, parameters: dict) -> dict:
+    """Extend `parameters` with the local variables assigned only string expressions (`suffix = '-' + codec`).
+
+    The analysis ignores the control flow: a variable can take every value assigned to it.
+    """
+    assigned, unresolved = {}, set()
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    assigned.setdefault(target.id, []).append(node.value)
+                else:
+                    unresolved |= {n.id for n in ast.walk(target) if isinstance(n, ast.Name)}
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:
+            assigned.setdefault(node.target.id, []).append(node.value)
+        elif isinstance(node, (ast.AugAssign, ast.For, ast.AsyncFor, ast.comprehension, ast.NamedExpr)):
+            unresolved |= {n.id for n in ast.walk(node.target) if isinstance(n, ast.Name)}
+    environment = dict(parameters)
+    # A parametrized argument keeps its values: reassigning it afterwards (`streamer = pipelines[..][streamer]`) does not change them
+    names = [name for name in assigned if name not in unresolved and parameters.get(name) is None]
+    for _ in range(len(names) + 1):  # a variable may depend on another one: iterate until nothing changes
+        changed = False
+        for name in names:
+            values = [possible_strings(value, environment) for value in assigned[name]]
+            resolved = None if any(v is None for v in values) else set().union(*values)
+            if resolved != environment.get(name):
+                environment[name] = resolved
+                changed = True
+        if not changed:
+            break
+    for name in unresolved:
+        if parameters.get(name) is None:
+            environment[name] = None
+    return environment
+
+
+def own_pipeline_names(function: ast.AST, passed: set, bindings: Optional[dict] = None) -> set:
+    """Return the names a test can use to reach its pipelines: exact paths (tuples) and, when the code is too dynamic, loose strings.
+
+    `pipelines['name']` and `pipelines['dir']['name']` give exact paths. When the fixture is also used in another
+    way (`pipelines[variable]`, passed to an unknown function...), every string of the test may be a pipeline name.
+    """
+    names = set()
+    parameters = local_strings(function, {**(bindings or {}), **parametrized_strings(function)})
+    subscripted = set()  # ids of the `pipelines` Name nodes that are subscripted
+    nested = {id(n.value) for n in ast.walk(function) if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Subscript)}
+    dynamic = False
+    for node in ast.walk(function):
+        if not isinstance(node, ast.Subscript) or id(node) in nested:
+            continue
+        slices = [node.slice]
+        current = node
+        while isinstance(current.value, ast.Subscript):
+            current = current.value
+            slices.append(current.slice)
+        if isinstance(current.value, ast.Name) and current.value.id == 'pipelines':
+            subscripted.add(id(current.value))
+            slices.reverse()  # pipelines[first][second]...
+            resolved = [possible_strings(item, parameters) for item in slices]
+            if all(options is not None for options in resolved):
+                names |= set(itertools.product(*resolved))
+            else:
+                dynamic = True
+                names |= {string for options in resolved if options for string in options}
+    uses = [n for n in ast.walk(function) if isinstance(n, ast.Name) and n.id == 'pipelines' and not isinstance(n.ctx, ast.Store)]
+    dynamic = dynamic or any(id(n) not in subscripted and id(n) not in passed for n in uses)
+    return names | string_constants(function) if dynamic else names
+
+
+def find_modules(test_file: Path, selectors: list) -> tuple:
+    """Return (modules, too_broad, uncertain, errors).
+
+    too_broad: (owner, line, marker value, unused pipelines, total pipelines) for each marker value that
+    matches pipelines the target never references. uncertain, errors: (file, line, owner, message).
+    """
+    tree = ast.parse(test_file.read_text(), filename=str(test_file))
+    pipelines_dir = test_file.parent / 'pipelines'
+    registry = load_unit_registry()
+
+    ancestors, target = find_target(tree, selectors)
+
+    units = set()
+    too_broad = []
+    uncertain = []
+    errors = []
+    index = function_index(tree)
+    helper_ids = {id(h) for f in ast.walk(tree) if isinstance(f, FUNCTIONS) for h, _ in helper_calls(f, index)[0]}
+    strings = {}  # id(scope) -> strings found in scope
+    markers = collect_markers(ancestors, target)
+    matched = {}  # marker value -> pipeline files it matches
+    for pattern, lineno, owner, scope in markers:
+        # The markers only make pipelines available: keep those whose name is referenced by the scope
+        if id(scope) not in strings:
+            strings[id(scope)] = string_constants(scope).union(
+                *(
+                    set().union(*pipeline_names(function, index))
+                    for function in ast.walk(scope)
+                    if isinstance(function, FUNCTIONS) and uses_pipelines_fixture(function)
+                )
+            )
+        referenced = strings[id(scope)]
+
+        matches = sorted(p for p in pipelines_dir.glob(pattern) if p.is_file())
+        matched[pattern] = set(matches)
+        if not matches:
+            raise ValueError(f'{test_file.name}:{lineno}: pipelines marker "{pattern}" matches no file in {pipelines_dir}')
+        unused = [str(p.relative_to(pipelines_dir)) for p in matches if not reaches(p.relative_to(pipelines_dir), referenced)]
+        if unused:
+            too_broad.append((owner, lineno, pattern, unused, len(matches)))
+        if len(unused) == len(matches):
+            uncertain.append((test_file, lineno, owner, f'marker "{pattern}": no matching pipeline is referenced by name (dynamic name?)'))
+
+    # The pipelines are deduced from the code, whatever the markers say: a test uses the pipelines of
+    # `pipelines_dir` whose name appears as a string in it
+    candidates = sorted(p for p in pipelines_dir.rglob('*') if p.is_file() and p.suffix in ('.yaml', '.yml', '.json'))
+    for function in ast.walk(target):
+        # A helper called with `pipelines` is analysed through its callers, which hold the markers
+        if not isinstance(function, FUNCTIONS) or not uses_pipelines_fixture(function) or id(function) in helper_ids:
+            continue
+        direct, via_helpers = pipeline_names(function, index)
+
+        def reached(names):
+            return [p for p in candidates if reaches(p.relative_to(pipelines_dir), names)]
+
+        used, used_by_helpers = reached(direct), [p for p in reached(via_helpers) if p not in reached(direct)]
+        owner = qualified_name_at(test_file, function.lineno)
+        if not used and not used_by_helpers:
+            uncertain.append((test_file, function.lineno, owner, 'uses the "pipelines" fixture but no pipeline name was found (dynamic name?)'))
+        declared = set().union(*(matched[value] for value, _, _, scope in markers if any(node is function for node in ast.walk(scope))))
+        for pipeline in used:
+            if pipeline not in declared:
+                errors.append((test_file, function.lineno, owner, f'pipeline "{pipeline.relative_to(pipelines_dir)}" is used but not declared in @pytest.mark.pipelines'))
+        # Helpers choose their pipelines from their arguments: a pipeline they reach is not necessarily used by this test
+        undeclared = [str(p.relative_to(pipelines_dir)) for p in used_by_helpers if p not in declared]
+        if undeclared:
+            uncertain.append((test_file, function.lineno, owner, f'pipelines reached through helpers but not declared in @pytest.mark.pipelines (branch-dependent?): {", ".join(undeclared)}'))
+        for pipeline in used + used_by_helpers:
+            data = json.loads(pipeline.read_text()) if pipeline.suffix == '.json' else yaml.safe_load(pipeline.read_text())
+            units |= pipeline_unit_names(data)
+
+    python_units = PythonUnits(test_file)
+    python_units.scan(target, test_file)
+    units |= python_units.units
+    uncertain += [(path, lineno, qualified_name_at(path, lineno), message) for path, lineno, message in python_units.uncertain]
+
+    modules = set()
+    for unit in units:
+        module = registry.get(unit) or snake_to_module(unit)
+        if module:
+            modules.add(module.removeprefix('Titan'))
+    return modules, too_broad, uncertain, errors
+
+
+def print_report(modules: set, too_broad: list, uncertain: list, errors: list, test_file: Path):
+    """Print a summary on stderr (so that stdout only holds the module list); only problems are listed."""
+    color = sys.stderr.isatty()
+
+    def style(text, code):
+        return f'\033[{code}m{text}\033[0m' if color else text
+
+    def out(text=''):
+        print(text, file=sys.stderr)
+
+    if too_broad:
+        out(style(f'\n  ⚠ Markers too broad ({len(too_broad)})', '1;33'))
+        for owner, lineno, pattern, unused, total in too_broad:
+            out(f'    • {owner}  {style(f"({test_file.name}:{lineno})", "2")}')
+            out(f'        marker "{pattern}": {len(unused)}/{total} pipelines not referenced')
+            for name in unused:
+                out(style(f'          - {name}', '2'))
+
+    if errors:
+        out(style(f'\n  ✘ Errors ({len(errors)})', '1;31'))
+        for path, lineno, owner, message in errors:
+            out(f'    • {owner or "<module>"}  {style(f"({path.name}:{lineno})", "2")}')
+            out(f'        {message}')
+
+    if uncertain:
+        out(style(f'\n  ? Uncertainties ({len(uncertain)})', '1;31'))
+        for path, lineno, owner, message in uncertain:
+            out(f'    • {owner or "<module>"}  {style(f"({path.name}:{lineno})", "2")}')
+            out(f'        {message}')
+    out()
+
+
+def write_short_units_list(path: Path, modules: set):
+    """Keep the leading comments of the file and replace everything else with the modules."""
+    header = []
+    for line in path.read_text().splitlines() if path.exists() else []:
+        if line.strip() and not line.lstrip().startswith('#'):
+            break
+        header.append(line)
+    while header and not header[-1].strip():
+        header.pop()
+    path.write_text('\n'.join(header + [''] * bool(header) + [f'Titan{module}' for module in sorted(modules)]) + '\n')
+
+
+def split_target(target: str) -> tuple:
+    path, *selectors = target.split('::')
+    selectors = [re.sub(r'\[.*\]$', '', s) for s in selectors]  # drop parametrization id
+    if path.endswith('.py') or Path(path).is_file():
+        return Path(path).resolve(), selectors
+
+    # Not a file: `path` is a test (or class) name, searched in the current directory and its children
+    cwd = Path.cwd().resolve()
+    name = re.sub(r'\[.*\]$', '', path)
+    pattern = re.compile(rf'^\s*(?:async\s+)?(?:def|class)\s+{re.escape(name)}\b', re.MULTILINE)
+    candidates = sorted(p for p in cwd.rglob('test_*.py') if '__pycache__' not in p.parts and pattern.search(p.read_text(errors='replace')))
+    if not candidates:
+        raise ValueError(f'no test named "{name}" found in {cwd} or its subdirectories')
+    if len(candidates) > 1:
+        listing = '\n'.join(f'  {p.relative_to(cwd)}::{name}' for p in candidates)
+        raise ValueError(f'"{name}" is defined in {len(candidates)} files, pick one:\n{listing}')
+    return candidates[0], [name] + selectors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description='List the TitanProcessing modules used by the pipelines of a pytest file, class or test.')
+    parser.add_argument('target', help='path/to/test_file.py[::Class][::test], or just a test or class name searched in the repository')
+    parser.add_argument('-w', '--write', action='store_true', help='replace the units of short_units_list.cmake (at the repository root) with the modules found, keeping its comments')
+    args = parser.parse_args()
+
+    global ROOT
+    try:
+        test_file, selectors = split_target(args.target)
+    except ValueError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
+    if not test_file.is_file():
+        print(f'error: {test_file} is not a file', file=sys.stderr)
+        return 1
+
+    try:
+        ROOT = find_root(test_file)
+        modules, too_broad, uncertain, errors = find_modules(test_file, selectors)
+    except (ValueError, SyntaxError, yaml.YAMLError) as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
+
+    print('\n'.join(sorted(modules)), flush=True)
+    print_report(modules, too_broad, uncertain, errors, test_file)
+
+    if args.write:
+        if not modules:
+            # An empty list means "all units" for the build: never write it
+            print('error: no module found, short_units_list.cmake left unchanged', file=sys.stderr)
+            return 1
+        write_short_units_list(ROOT / 'short_units_list.cmake', modules)
+        print(f'short_units_list.cmake updated with {len(modules)} module(s)', file=sys.stderr)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
